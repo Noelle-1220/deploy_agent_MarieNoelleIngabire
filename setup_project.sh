@@ -147,7 +147,6 @@ def run_attendance_check():
             attendance_pct = (attended / total_sessions) * 100
 
 
-
             message = ""
 
             if attendance_pct < config['thresholds']['failure']:
@@ -157,7 +156,6 @@ def run_attendance_check():
             elif attendance_pct < config['thresholds']['warning']:
 
                 message = f"WARNING: {name}, your attendance is {attendance_pct:.1f}%. Please be careful."
-
 
 
             if message:
@@ -180,25 +178,21 @@ if __name__ == "__main__":
 
 EOF
 
-
-
 # Generate Helpers/assets.csv
 
 cat > Helpers/assets.csv << 'EOF'
 
 Email,Names,Attendance Count,Absence Count
 
-alice@example.com,Alice Johnson,14,1
+aliane@example.com,Aliane Makenzy,12,2
 
-bob@example.com,Bob Smith,7,8
+baba@example.com,Baba  Sofmar,8,7
 
-charlie@example.com,Charlie Davis,4,11
+claria@example.com,Claria  Davina,5,10
 
-diana@example.com,Diana Prince,15,0
+grace@example.com,Grace Efebra,10,5
 
 EOF
-
-
 
 # Generate Helpers/config.json
 
@@ -222,13 +216,9 @@ cat > Helpers/config.json << 'EOF'
 
 EOF
 
-
-
 # Initialize reports/reports.log
 
 touch reports/reports.log
-
-
 
 # Dynamic configuration via sed (loop until valid y/n)
 
@@ -277,93 +267,56 @@ while true; do
                 elif (( fail_val >= warn_val )); then
 
                     echo "  Error: Failure ($fail_val) must be less than Warning ($warn_val)."
-
                 else
-
                     break
-
                 fi
-
             done
 
             sed -i "s/\"warning\": [0-9]*/\"warning\": $warn_val/" Helpers/config.json
-
             sed -i "s/\"failure\": [0-9]*/\"failure\": $fail_val/" Helpers/config.json
-
             echo "Thresholds updated — Warning: ${warn_val}%  Failure: ${fail_val}%"
 
         else
-
             echo "No updates made to thresholds."
-
         fi
 
         break
 
     else
-
         echo "Error: Please enter 'y' or 'N'."
-
     fi
 
 done
 
-
-
 # Environment validation (Health Check)
-
 echo "--------------------"
-
 echo "Running health check..."
 
-
-
 if python3 --version > /dev/null 2>&1; then
-
-    echo "[OK]   $(python3 --version) is installed."
-
+    echo "[OK]  $(python3 --version) is installed."
 else
-
     echo "[WARN] python3 is not installed. Install it before running the app."
-
 fi
-
-
 
 missing=0
 
 for item in attendance_checker.py Helpers/assets.csv Helpers/config.json reports/reports.log; do
 
     if [[ -e "$item" ]]; then
-
         echo "[OK]   $item exists."
-
     else
-
         echo "[FAIL] $item is missing!"
-
         missing=1
-
     fi
-
 done
 
-
-
 echo "--------------------"
-
 if [[ $missing -eq 0 ]]; then
-
     echo "Project '$project_dir' set up successfully!"
-
     echo "To run the application:"
-
     echo "  1. cd $project_dir"
-
     echo "  2. python3 attendance_checker.py"
 
 else
-
     echo "Setup finished with errors. Please review the messages above."
-
 fi
